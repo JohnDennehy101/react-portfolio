@@ -11,11 +11,11 @@ Ordered by dependency. Each task states its verification. Reference `design.md` 
 ## 2. Workflow file (D1, D2, D4, D5, D6)
 
 - [ ] 2.1 Create `.github/workflows/ci.yml`: name `CI`; `on: push` (branches: `master`) and `pull_request` (branches: `master`); `concurrency` group `ci-${{ github.ref }}` with `cancel-in-progress: true`. Verify: YAML parses (`npx -y yaml-lint .github/workflows/ci.yml`).
-- [ ] 2.2 Add the `checks` job to the workflow with steps in gate order: `actions/checkout@v5`, `actions/setup-node@v5` (`node-version-file: .nvmrc`, `cache: npm`), `npm ci`. Verify: the workflow file contains each action pinned to a major version, and no floating `@main` refs.
+- [ ] 2.2 Add the `checks` job to the workflow with steps in gate order: `actions/checkout@v7`, `actions/setup-node@v7` (`node-version-file: .nvmrc`, `cache: npm`), `npm ci`. Verify: the workflow file contains each action pinned to a major version, no floating `@main` refs, and each major is the newest on the action's releases page at implementation time (`v7` for checkout and setup-node as of this writing — re-check before writing the file, majors move).
 - [ ] 2.3 Add the audit steps (D2): first a full `npm audit --audit-level=moderate` marked `continue-on-error: true` (log visibility), then the blocking gate `npm audit --omit=dev --audit-level=high`. Verify: both steps present in order; only the second can fail the run.
 - [ ] 2.4 Add the spec-validation step: `npx -y @fission-ai/openspec@latest validate` (blocking). Verify: step present and runs against the repo's `openspec/` root.
 - [ ] 2.5 Add the gate steps calling the scripts: `npm run format:check`, `npm run lint`, `npm run test:ci`, `npm run build` (blocking, in that order). Verify: workflow uses `npm run <script>` invocations only — no raw `npx eslint`/`npx vitest` commands that could drift from local.
-- [ ] 2.6 Add the artifact upload step: `actions/upload-artifact@v4` with `name: build` and `path: build/`. Verify: step present and runs after (not before) the build step.
+- [ ] 2.6 Add the artifact upload step: `actions/upload-artifact@v7` with `name: build` and `path: build/` (v7 defaults remain compatible with plain zip uploads; do not set the `archive` parameter). Verify: step present, runs after (not before) the build step, and uses the newest major from the action's releases page.
 
 ## 3. Documentation
 
