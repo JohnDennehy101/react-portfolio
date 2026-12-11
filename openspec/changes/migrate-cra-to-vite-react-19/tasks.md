@@ -8,6 +8,7 @@ Ordered by dependency. Each task states its verification. Reference `design.md` 
 - [ ] 1.2 Extract the inline `App` component from `src/index.tsx` into a new `src/App.tsx` (Router, Header, main-content div, ScrollToTop, routes, Footer, container div — unchanged structure). `src/index.tsx` keeps only: `App` import, `createRoot` render, SCSS import, vitals call. Verify: `src/App.tsx` exports `App`; `src/index.tsx` is under 20 lines.
 - [ ] 1.3 Rename every JSX-bearing `.js` file under `src/components/` and `src/pages/` to `.tsx` (all 14 components, 4 pages). Rename non-JSX modules `src/reportWebVitals.js` and `src/setupTests.js` to `.ts`. Verify: `find src -name '*.js'` returns nothing.
 - [ ] 1.4 Update all relative imports that reference renamed files (extension-less imports keep working; check for any imports that include `.js` explicitly). Verify: `grep -rn "\.js'" src` returns no references to renamed files.
+- [ ] 1.5 Delete the unused CRA leftover `src/logo.svg` (D13 — nothing imports it). Verify: `grep -rn "logo.svg" src index.html` returns nothing.
 
 ## 2. Router upgrade to v7 (D4)
 
@@ -20,6 +21,7 @@ Ordered by dependency. Each task states its verification. Reference `design.md` 
 - [ ] 3.1 Move `public/index.html` to root `index.html`. Remove all `%PUBLIC_URL%` placeholders (`href="/favicon.ico"`, `href="/manifest.json"`), delete the `apple-touch-icon` link (dead reference — `logo192.png` does not exist), and delete all CRA template comments. Verify: root `index.html` contains no `%` placeholders.
 - [ ] 3.2 Add `<script type="module" src="/src/index.tsx"></script>` to the `<body>` of root `index.html`. Keep the hidden Netlify `contact` form, `<div id="root">`, and `<noscript>` unchanged. Verify: the hidden form's `netlify`, `netlify-honeypot`, and field names are byte-identical to before.
 - [ ] 3.3 Confirm `public/_redirects` (`/* /index.html 200`), `robots.txt`, `manifest.json`, `favicon.ico`, and `public/images/` stay in `public/` (Vite copies them to the build output). Verify: `ls public` shows all of them.
+- [ ] 3.4 Fix `public/manifest.json` (D13): set `name` to `John Dennehy | Software Developer` and `short_name` to `John Dennehy`; delete the `logo192.png` and `logo512.png` icon entries (files do not exist); keep the favicon entry and all other keys. Verify: every `src` value in the manifest's `icons` array matches a file present in `public/`.
 
 ## 4. Dependencies and Vite config (D1, D5, D8, D9, D11)
 
@@ -27,6 +29,8 @@ Ordered by dependency. Each task states its verification. Reference `design.md` 
 - [ ] 4.2 In `src/reportWebVitals.ts`, replace `getFID` with `getINP` in the dynamic import destructuring. Verify: file references `getINP`, not `getFID`.
 - [ ] 4.3 Create `vite.config.js` at the root: `@vitejs/plugin-react`, `build.outDir: 'build'` (keeps the Netlify publish directory working unchanged), and a `test` block (`environment: 'jsdom'`, `globals: true`, `setupFiles: './src/setupTests.ts'`) with the `vitest/config` reference comment. Verify: `npx vite build` produces `build/index.html`.
 - [ ] 4.4 Update `package.json` scripts: `start: vite`, `build: vite build`, `preview: vite preview`, `test: vitest`, `test:ci: vitest run`; delete `eject`; keep `format`. Remove `eslintConfig` and `browserslist` keys. Verify: `npm start` boots the dev server and the home page renders at the printed localhost URL.
+- [ ] 4.5 Create `netlify.toml` at the root (D13): `[build]` with `command = "npm run build"` and `publish = "build"`. Verify: file exists at repo root with exactly those two settings.
+- [ ] 4.6 Add Node version pinning (D13): `.nvmrc` containing `26`, and `"engines": { "node": ">=22.12" }` in `package.json`. Verify: `.nvmrc` prints a major version installed on this machine; `npm install` emits no engine warnings.
 
 ## 5. Tests (D7)
 
@@ -52,9 +56,10 @@ Ordered by dependency. Each task states its verification. Reference `design.md` 
 - [ ] 8.3 Verify `build-system` spec scenarios: dev server boots with HMR (edit a component, see the update without reload), no 404s for favicon/manifest/entry in the network tab, and `build/index.html` still contains the hidden Netlify `contact` form with `bot-field` honeypot and `name`/`email`/`message` fields. Verify: all observed, none missing.
 - [ ] 8.4 Verify `type-safety` spec scenarios: introduce a deliberate type error (e.g. wrong prop type), confirm `npm run test:ci` fails at the type-check step, then revert it. Verify: gate catches the error and the suite fails (not false-passes).
 - [ ] 8.5 Confirm no runtime console errors on any route in the dev server (React 19 warnings acceptable only if pre-existing in behavior; no new errors from router, vitals, or TypeScript artifacts). Verify: browser console clean across the five routes.
+- [ ] 8.6 Update `README.md` to match the migrated toolchain (D13): replace CRA-era setup text and commands with the final scripts (`start`, `build`, `preview`, `test`, `test:ci`, `typecheck`, `format`), document the Node requirement, and drop any mention of `react-scripts` or `eject`. Verify: every command the README lists exists in `package.json`, and `grep -i "react-scripts\|eject" README.md` returns nothing.
 
 ## Workflow follow-up
 
 - After all tasks complete, run the archive workflow (`/openspec-archive-change`) so the four capability specs land in `openspec/specs/`.
 - Update `AGENTS.md` after implementation: the "Code conventions" section's "JavaScript only" line becomes TypeScript (strict, `.tsx` components, `.ts` modules) and the "Commands" section gains `npm run typecheck` / `test:ci`.
-- On deploy: confirm the Netlify build command is `npm run build` and publish directory is `build` (matches D11's outDir choice), then smoke-test the live URLs from task 8.2.
+- On deploy: Netlify picks up `netlify.toml` on the next deploy (build command/publish dir are now in-repo per D13), then smoke-test the live URLs from task 8.2.

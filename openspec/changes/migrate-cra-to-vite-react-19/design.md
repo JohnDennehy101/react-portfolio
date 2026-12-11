@@ -83,6 +83,15 @@ Typing order (see task group 8): (1) data model — `src/types.ts` with a `Proje
 
 Alternatives considered: keeping JS and converting later — rejected: the Go-backend monorepo work benefits from typed boundaries now, and double-migrating the same files wastes a pass; loose mode (`strict: false`) — rejected: a type system that permits implicit any in a codebase this size (18 components) adds ceremony without safety.
 
+### D13: Repo hygiene — netlify.toml, Node pin, manifest fix, dead files
+Four small cleanups ride along with the migration because they touch the same files and deploy path:
+- **`netlify.toml`** at the repo root with `[build] command = "npm run build"` and `publish = "build"`. Moves deploy config out of the dashboard and into the repo; closes the deploy open question. Netlify reads this file automatically on the next deploy.
+- **Node pin**: `.nvmrc` containing `26` (the version in use) and `"engines": { "node": ">=22.12" }` in `package.json` (Vite 7's floor: 20.19/22.12+). Prepares for the monorepo where the backend and frontend will need consistent tool versions.
+- **`public/manifest.json` fix**: it is CRA boilerplate — `name: "Create React App Sample"` and icon entries pointing at `logo192.png`/`logo512.png`, which do not exist. Set `name: "John Dennehy | Software Developer"`, `short_name: "John Dennehy"`, delete the two dead icon entries, keep the favicon entry and everything else. Alternative: remove the manifest and its `<link>` tag entirely — rejected: the fixed manifest costs nothing and keeps `add to home screen` metadata coherent.
+- **Delete `src/logo.svg`**: unused CRA leftover (nothing imports it).
+
+Alternatives considered: deferring all four to a separate cleanup change — rejected: each touches files this change already edits, and shipping the migration with a broken manifest or dashboard-only deploy config defeats the "deploy works after migration" verification.
+
 ## Risks / Trade-offs
 
 - [Dart Sass `@import` deprecation warnings during build] → Accept in this change; refactoring to `@use` is a separate, mechanical follow-up. Do not let it block.
@@ -100,4 +109,4 @@ Single branch, single PR — the site is small and CRA/Vite cannot coexist meani
 
 ## Open Questions
 
-- None blocking. (Netlify build command/publish dir should be confirmed in the Netlify dashboard at deploy time: `npm run build` publishing `build/`.)
+- None. (Deploy config is now in-repo via `netlify.toml` — D13; Netlify picks it up on the next deploy.)

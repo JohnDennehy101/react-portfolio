@@ -14,6 +14,7 @@ The project runs Create React App (react-scripts 5) with React 17, both end-of-l
 - Upgrade `web-vitals` to 4.x, replacing the removed `getFID` metric with `getINP`.
 - Upgrade `react-device-detect` to 2.x (import surface `isMobileOnly`, `isTablet` unchanged).
 - Upgrade dev tooling: Prettier 2 → 3, ESLint config moves from the CRA `react-app` preset to ESLint 9 flat config compatible with Vite.
+- Repo hygiene as part of the migration: fix `public/manifest.json` (CRA branding and dead icon references to non-existent `logo192.png`/`logo512.png`), delete the unused `src/logo.svg` CRA leftover, add `netlify.toml` codifying the build command and publish directory (currently only in the Netlify dashboard), pin the Node version (`.nvmrc` + `engines`), and update the README's CRA-era command documentation.
 - Convert the codebase to TypeScript: rename all JSX-bearing files to `.tsx` (and non-JSX modules to `.ts`), add a strict `tsconfig.json`, type all component props, page props, route params, and the projects data model, and add a `typecheck` gate (`tsc --noEmit`) to the command suite. ESLint config gains `typescript-eslint`.
 - Fix the broken default `App.test.js` (imports `./App`, which does not exist) by replacing it with a smoke test that renders the real app entry.
 - **Out of scope**: no Go backend, no monorepo restructuring, no UI/design changes, no route changes, no Netlify form-behavior changes, no runtime validation library (types are compile-time only).
@@ -33,6 +34,6 @@ The project runs Create React App (react-scripts 5) with React 17, both end-of-l
 ## Impact
 
 - **Dependencies**: `react-scripts`, `node-sass` removed; `react`, `react-dom`, `react-router-dom`, `web-vitals`, `react-device-detect`, all `@testing-library/*`, `prettier`, `eslint-config-prettier`, `eslint-plugin-prettier` upgraded; `vite`, `@vitejs/plugin-react`, `vitest`, `jsdom`, `typescript`, `@types/react`, `@types/react-dom`, `typescript-eslint` added.
-- **Files**: `package.json` (scripts, deps, browserslist removal), `public/index.html` → root `index.html`, `src/index.js` → `src/index.tsx` (createRoot), all JSX-bearing `.js` files renamed to `.tsx` (non-JSX modules to `.ts`), `vite.config.js` and `tsconfig.json` created, `src/App.test.js` replaced, ESLint flat config created.
+- **Files**: `package.json` (scripts, deps, browserslist removal, `engines`), `public/index.html` → root `index.html`, `src/index.js` → `src/index.tsx` (createRoot), all JSX-bearing `.js` files renamed to `.tsx` (non-JSX modules to `.ts`), `vite.config.js`, `tsconfig.json`, `netlify.toml`, `.nvmrc` created, `public/manifest.json` fixed, `src/logo.svg` deleted, `src/App.test.js` replaced, `README.md` updated, ESLint flat config created.
 - **CI/deploy**: Netlify builds run `npm run build`; `public/_redirects` (SPA fallback) and the hidden Netlify contact form in `index.html` must keep working.
 - **Risk**: SCSS `@import` deprecation warnings under Dart Sass (non-blocking, warnings only); JSX-in-`.js` renames touch every component file but are mechanical.
