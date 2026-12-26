@@ -1,27 +1,34 @@
 # AGENTS.md
 
-Personal portfolio site. Currently a Create React App project (React 17, JavaScript, SCSS).
+Personal portfolio site. React 19 + Vite 7 + TypeScript (strict) + SCSS.
 
 ## Roadmap
 
-1. Migrate to React 19 and Vite, update all dependencies.
+1. ~~Migrate to React 19 and Vite, update all dependencies.~~ **Done.**
 2. Restructure into a full-stack monorepo with a Go API backend.
-
-Treat the current CRA setup as transitional. New work should not deepen CRA-specific patterns (react-scripts config, `eject`, CRA-specific ESLint presets).
+3. Add i18n support for multi-language content (react-i18next or similar).
 
 ## Commands
 
-- `npm start` — dev server (currently react-scripts)
-- `npm run build` — production build
-- `npm test` — tests (Jest via react-scripts)
+- `npm start` — dev server (Vite, HMR enabled)
+- `npm run build` — production build (outputs to `build/`)
+- `npm run preview` — serve production build locally
+- `npm test` — tests (Vitest, watch mode)
+- `npm run test:ci` — typecheck + tests (CI gate)
+- `npm run typecheck` — TypeScript strict check (`tsc --noEmit`)
 - `npm run format` — format with Prettier (`./.prettierrc`)
 
 ## Code conventions
 
-- JavaScript only (no TypeScript yet). SCSS for styling, files in `src/scss/`.
+- TypeScript strict mode. `.tsx` for components/pages, `.ts` for modules/utils. No implicit `any`.
+- SCSS for styling, files in `src/scss/`.
 - Prettier enforced: no semicolons, single quotes, no trailing commas, 140 print width.
-- Pages in `src/pages/`, shared components in `src/components/`, static content in `src/data/`.
-- React Router v5 routing; will move to v6+ as part of the React 19 migration.
+- ESLint 9 flat config (`eslint.config.js`) with typescript-eslint recommendedTypeChecked.
+- Pages in `src/pages/`, shared components in `src/components/`, static content in `src/data/`, pure functions in `src/utils/`.
+- React Router v7 with layout routes (`<Outlet />`). Route config in `src/routes.ts`, layout in `src/components/Layout.tsx`.
+- Device detection via `src/utils/device.ts` (`getDeviceType()`, `getDeviceId()`) — never import `react-device-detect` directly in components.
+- Project navigation helpers in `src/utils/projects.ts` (`getPreviousProject()`, `getNextProject()`).
+- Path alias: none currently — use relative imports.
 
 ## Spec-driven development
 
