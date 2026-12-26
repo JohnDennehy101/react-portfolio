@@ -20,8 +20,8 @@ Ordered by dependency. Each task states its verification. Reference `design.md` 
 
 ## 3. Documentation (D7)
 
-- [ ] 3.1 Add a workflow status badge and an "Environments" section to `README.md`: the three environments (preview / staging / production) with their URLs, what triggers each, and how to run a production deploy (Actions → CI → Run workflow → target `production`), plus the rollback note (re-dispatch a known-good SHA). Verify: README section matches the actual workflow triggers and job conditions.
-- [ ] 3.2 Update `AGENTS.md` Commands section with `npm run test:e2e`. Verify: every script named in AGENTS.md exists in `package.json`.
+- [x] 3.1 Add a workflow status badge and an "Environments" section to `README.md`: the three environments (preview / staging / production) with their URLs, what triggers each, and how to run a production deploy (Actions → CI → Run workflow → target `production`), plus the rollback note (re-dispatch a known-good SHA). Verify: README section matches the actual workflow triggers and job conditions.
+- [x] 3.2 Update `AGENTS.md` Commands section with `npm run test:e2e`. Verify: every script named in AGENTS.md exists in `package.json`.
 
 ## 4. Verification (deploy-environments, e2e-testing specs)
 

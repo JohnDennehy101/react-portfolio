@@ -34,6 +34,10 @@ Launches the Vitest test runner in interactive watch mode.
 Runs the type-check (`tsc --noEmit`) followed by the test suite once.
 Used in CI — fails if either type errors or test failures are present.
 
+### `npm run test:e2e`
+
+Runs the Playwright smoke suite (`e2e/`) in Chromium against a live site. Defaults to `http://localhost:4173` (serving the production build via `npm run preview`); set `PLAYWRIGHT_BASE_URL` to target a deployed environment. Used in CI after staging and production deploys. First run requires `npx playwright install chromium`.
+
 ### `npm run typecheck`
 
 Runs the TypeScript compiler in strict mode with no emit.
@@ -52,7 +56,7 @@ Runs ESLint over `src/`. Fails on any lint error. Used in CI.
 
 ## CI
 
-A GitHub Actions pipeline (`.github/workflows/ci.yml`) runs on every pull request targeting `master` and every push to `master`, using the Node version pinned in `.nvmrc` with npm dependency caching. A run superseded by a newer commit on the same branch is cancelled automatically.
+A GitHub Actions pipeline (`.github/workflows/ci.yml`) runs on every pull request targeting `master`, every push to `master`, and on manual dispatch, using the Node version pinned in `.nvmrc` with npm dependency caching. A run superseded by a newer commit on the same pull request is cancelled automatically; pushes to `master` are never cancelled mid-run.
 
 The pipeline runs these checks in order, failing at the first failure:
 
@@ -64,7 +68,23 @@ The pipeline runs these checks in order, failing at the first failure:
 
 On success, the production build in `build/` is uploaded as a downloadable workflow artifact named `build`.
 
-**Deployment:** on a green run triggered by a push to `master` (i.e. a merge), the pipeline's final step deploys that exact build output to Netlify (`netlify-cli deploy --prod`). Pull request runs and failed runs never deploy, so production only receives code that passed every gate. Netlify's auto-publish is disabled — the pipeline is the only deploy path. Deploys authenticate via the `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` GitHub secrets.
+**Deployment:** deploys are environment-separated — see [Environments](#environments) below. Every deploy publishes the exact `build` artifact the checks job verified, via the shared composite action (`.github/actions/deploy`). Netlify's auto-publish is disabled on both sites — the pipeline is the only deploy path. Deploys authenticate via the `NETLIFY_AUTH_TOKEN` secret plus per-site IDs (`NETLIFY_SITE_ID` for production, `NETLIFY_STAGING_SITE_ID` for staging and previews).
+
+## Environments
+
+The pipeline deploys to three environments. Every deploy is recorded as a GitHub Deployment on the deployed commit, with the live URL attached.
+
+| Environment | URL | Triggered by |
+| --- | --- | --- |
+| Preview | Per-PR URL on the staging site (`pr-<number>--<site>.netlify.app`), shown in the run log and on the PR's Deployment | Every green pull request run; superseded automatically by new commits |
+| Staging | `staging.johndennehy.ie` (the staging site's `*.netlify.app` URL until the custom domain DNS is configured) | Every green push to `master` (i.e. every merge), or a manual dispatch with target `staging` |
+| Production | `johndennehy.ie` | Manual dispatch with target `production` only — pushes and pull requests can never deploy to production |
+
+After each staging and production deploy, the Playwright smoke suite runs against the live URL and fails the run if the deployed site is broken. Preview deploys do not run the smoke suite.
+
+**Deploying to production:** Actions → **CI** → **Run workflow** → select target `production` → **Run workflow**.
+
+**Rollback:** dispatch the workflow again on a ref pointing at a known-good commit (for example a tag created at that commit), targeting `production`. The pipeline rebuilds, redeploys, and smoke-tests that ref.
 
 ## Project Structure
 
