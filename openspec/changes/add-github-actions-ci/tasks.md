@@ -4,9 +4,9 @@ Ordered by dependency. Each task states its verification. Reference `design.md` 
 
 ## 1. Local scripts the pipeline will call (D3)
 
-- [ ] 1.1 Add `"lint": "eslint src"` to `package.json` scripts. Verify: `npm run lint` exits 0 on the current codebase.
-- [ ] 1.2 Add `"format:check": "prettier --check src"` to `package.json` scripts. Verify: `npm run format:check` exits 0 (run `npm run format` first if it doesn't — check only passes when formatting is clean).
-- [ ] 1.3 Confirm the post-migration gates this pipeline consumes all pass locally: `npm run test:ci` (type-check + tests) and `npm run build`. Verify: both exit 0.
+- [x] 1.1 Add `"lint": "eslint src"` to `package.json` scripts. Verify: `npm run lint` exits 0 on the current codebase.
+- [x] 1.2 Add `"format:check": "prettier --check src"` to `package.json` scripts. Verify: `npm run format:check` exits 0 (run `npm run format` first if it doesn't — check only passes when formatting is clean).
+- [x] 1.3 Confirm the post-migration gates this pipeline consumes all pass locally: `npm run test:ci` (type-check + tests) and `npm run build`. Verify: both exit 0.
 
 ## 2. Workflow file (D1, D2, D4, D5, D6)
 

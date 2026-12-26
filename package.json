@@ -2,6 +2,7 @@
   "name": "my-app",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=22.12"
   },
@@ -18,7 +19,9 @@
     "test": "vitest",
     "test:ci": "npm run typecheck && vitest run",
     "typecheck": "tsc --noEmit",
-    "format": "prettier \"src/**/*.{ts,tsx,scss}\" --write --config ./.prettierrc"
+    "lint": "eslint src",
+    "format": "prettier \"src/**/*.{ts,tsx,scss}\" --write --config ./.prettierrc",
+    "format:check": "prettier --check src"
   },
   "devDependencies": {
     "@eslint/js": "^9",
