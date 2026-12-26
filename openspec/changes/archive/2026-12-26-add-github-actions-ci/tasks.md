@@ -25,10 +25,10 @@ Ordered by dependency. Each task states its verification. Reference `design.md` 
 
 ## 4. Verification (ci-pipeline spec)
 
-- [ ] 4.1 Push the branch and open a PR targeting `master`; observe the run. Verify: the run executes all steps in order and passes; its status shows on the PR.
-- [ ] 4.2 Verify failure propagation locally by simulation (cannot break the real PR): in the workflow's step commands, confirm each blocking step has no `continue-on-error`; run each gate command locally against a deliberately broken state (e.g. unformatted file, lint error, failing test — one at a time) and confirm each command exits non-zero. Verify: every gate command is genuinely exit-code-sensitive.
-- [ ] 4.3 Push an additional commit to the PR while the first run is in progress. Verify: the first run is cancelled (concurrency works) and the new commit's run completes.
-- [ ] 4.4 After the PR merges, confirm a run triggers on the push to `master`, confirm the run page lists the `build` artifact, and confirm the deploy step runs and the site updates. Verify: artifact downloadable from the completed run and the production deploy visible in the run log / Netlify deploys list.
+- [x] 4.1 Push the branch and open a PR targeting `master`; observe the run. Verify: the run executes all steps in order and passes; its status shows on the PR.
+- [x] 4.2 Verify failure propagation locally by simulation (cannot break the real PR): in the workflow's step commands, confirm each blocking step has no `continue-on-error`; run each gate command locally against a deliberately broken state (e.g. unformatted file, lint error, failing test — one at a time) and confirm each command exits non-zero. Verify: every gate command is genuinely exit-code-sensitive.
+- [x] 4.3 Push an additional commit to the PR while the first run is in progress. Verify: the first run is cancelled (concurrency works) and the new commit's run completes.
+- [x] 4.4 After the PR merges, confirm a run triggers on the push to `master`, confirm the run page lists the `build` artifact, and confirm the deploy step runs and the site updates. Verify: artifact downloadable from the completed run and the production deploy visible in the run log / Netlify deploys list.
 
 ## Workflow follow-up
 

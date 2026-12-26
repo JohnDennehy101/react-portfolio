@@ -7,7 +7,7 @@ Defines the continuous verification behavior for the repository: which checks ru
 ## ADDED Requirements
 
 ### Requirement: The pipeline runs on every push and pull request
-The CI pipeline MUST run automatically on every push to `master` and every pull request targeting `master`, using the Node version pinned in the repository's `.nvmrc`. A run superseded by a newer commit on the same branch MUST be cancelled rather than left running to completion.
+The CI pipeline MUST run automatically on every push to `master` and every pull request targeting `master`, using the Node version pinned in `.nvmrc`. A run superseded on the same pull request MUST be cancelled; push-to-`master` runs MUST NOT be cancelled mid-run, so an in-flight production deploy always completes.
 
 #### Scenario: Pull request triggers a run
 - **WHEN** a pull request targeting `master` is opened or receives a new commit
@@ -16,6 +16,10 @@ The CI pipeline MUST run automatically on every push to `master` and every pull 
 #### Scenario: Superseded runs are cancelled
 - **WHEN** a second commit is pushed to the same pull request while a run for the first commit is still in progress
 - **THEN** the first run is cancelled and only the newest commit's run completes
+
+#### Scenario: Push to master runs are not cancelled
+- **WHEN** a second commit is pushed to `master` while a run for the first commit is still in progress
+- **THEN** the first run completes rather than being cancelled
 
 ### Requirement: Vulnerable production dependencies fail the pipeline
 The pipeline MUST audit dependencies for known vulnerabilities. The run MUST fail when a production dependency has a high or critical severity vulnerability. The audit output MUST be visible in the run log regardless of outcome.
