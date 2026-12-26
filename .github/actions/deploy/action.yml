@@ -107,7 +107,7 @@ runs:
 
     - name: Cache Playwright browser
       if: inputs.run-smoke-tests == 'true'
-      uses: actions/cache@v7
+      uses: actions/cache@v6
       with:
         path: ~/.cache/ms-playwright
         key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
