@@ -15,6 +15,7 @@ Personal portfolio site. React 19 + Vite 7 + TypeScript (strict) + SCSS.
 - `npm run preview` — serve production build locally
 - `npm test` — tests (Vitest, watch mode)
 - `npm run test:ci` — typecheck + tests (CI gate)
+- `npm run test:e2e` — Playwright smoke suite (`e2e/`, Chromium); set `PLAYWRIGHT_BASE_URL` to target a deployed URL
 - `npm run typecheck` — TypeScript strict check (`tsc --noEmit`)
 - `npm run lint` — ESLint over `src/` (CI gate)
 - `npm run format` — format with Prettier (`./.prettierrc`)

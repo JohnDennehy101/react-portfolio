@@ -5,9 +5,19 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target environment to deploy to
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
 
 permissions:
   contents: read
+  deployments: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -55,9 +65,60 @@ jobs:
           name: build
           path: build/
 
-      - name: Deploy to Netlify (production)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-        run: npx -y netlify-cli@27 deploy --prod --dir=build --message "deploy ${{ github.sha }}"
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+  deploy-preview:
+    if: github.event_name == 'pull_request'
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Deploy preview
+        uses: ./.github/actions/deploy
+        with:
+          environment: preview
+          site-id: ${{ secrets.NETLIFY_STAGING_SITE_ID }}
+          netlify-auth-token: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          deploy-args: --alias=pr-${{ github.event.pull_request.number }}
+          message: preview PR #${{ github.event.pull_request.number }} ${{ github.sha }}
+          transient: 'true'
+
+  deploy-staging:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && inputs.target == 'staging')
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Deploy to staging
+        uses: ./.github/actions/deploy
+        with:
+          environment: staging
+          site-id: ${{ secrets.NETLIFY_STAGING_SITE_ID }}
+          netlify-auth-token: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          deploy-args: --prod
+          message: staging deploy ${{ github.sha }}
+          run-smoke-tests: 'true'
+
+  deploy-production:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'production'
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Deploy to production
+        uses: ./.github/actions/deploy
+        with:
+          environment: production
+          site-id: ${{ secrets.NETLIFY_SITE_ID }}
+          netlify-auth-token: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          deploy-args: --prod
+          message: production deploy ${{ github.sha }}
+          url: https://johndennehy.ie
+          production-environment: 'true'
+          run-smoke-tests: 'true'
