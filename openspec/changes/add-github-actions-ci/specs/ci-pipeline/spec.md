@@ -50,16 +50,24 @@ The pipeline MUST run the type-check gate and unit tests together (the `test:ci`
 - **WHEN** the production build fails or does not produce an `index.html`
 - **THEN** the pipeline fails at the build step
 
-### Requirement: Spec artifacts are validated by the pipeline
-The pipeline MUST validate the repository's OpenSpec changes and specs; invalid spec artifacts (malformed deltas, dangling references) MUST fail the run, so spec drift is caught before merge rather than at archive time.
-
-#### Scenario: Invalid spec blocks merge
-- **WHEN** a pull request contains an OpenSpec change that fails `openspec validate`
-- **THEN** the pipeline fails at the validation step and reports the artifact and problem
-
 ### Requirement: The pipeline publishes its build output
 On a successful run, the pipeline MUST upload the production build directory as a downloadable workflow artifact, so any future deploy issue can be compared against exactly what CI built.
 
 #### Scenario: Artifact available after a green run
 - **WHEN** a pipeline run completes successfully
 - **THEN** the run page offers the build directory as a downloadable artifact
+
+### Requirement: Production deploys only from a green pipeline run on master
+The pipeline MUST deploy to production only after every gate has passed, and only for runs triggered by a push to `master`. Pull request runs MUST NOT deploy. A run that fails any gate MUST NOT deploy, leaving production on the last successful deploy. The deploy MUST publish the build output produced by that same run.
+
+#### Scenario: Green run on push to master deploys
+- **WHEN** a run triggered by a push to `master` completes with every gate passing
+- **THEN** the pipeline deploys that run's build output to production
+
+#### Scenario: Pull request run does not deploy
+- **WHEN** a run triggered by a pull request completes successfully
+- **THEN** no production deploy occurs
+
+#### Scenario: Failing gate on push to master does not deploy
+- **WHEN** a run triggered by a push to `master` fails any gate
+- **THEN** no production deploy occurs and production remains on the last successful deploy

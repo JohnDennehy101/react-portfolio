@@ -16,7 +16,9 @@ Personal portfolio site. React 19 + Vite 7 + TypeScript (strict) + SCSS.
 - `npm test` — tests (Vitest, watch mode)
 - `npm run test:ci` — typecheck + tests (CI gate)
 - `npm run typecheck` — TypeScript strict check (`tsc --noEmit`)
+- `npm run lint` — ESLint over `src/` (CI gate)
 - `npm run format` — format with Prettier (`./.prettierrc`)
+- `npm run format:check` — Prettier check without writing (CI gate)
 
 ## Code conventions
 
