@@ -65,7 +65,7 @@ runs:
     - name: Deploy to Netlify
       id: deploy
       run: |
-        DEPLOY_JSON=$(npx -y netlify-cli@27 deploy --dir=build ${{ inputs.deploy-args }} --message "${{ inputs.message }}" --json)
+        DEPLOY_JSON=$(npx -y netlify-cli@27 deploy --dir=build --no-build ${{ inputs.deploy-args }} --message "${{ inputs.message }}" --json)
         if [ -n "${{ inputs.url }}" ]; then
           echo "url=${{ inputs.url }}" >> "$GITHUB_OUTPUT"
         else
