@@ -32,6 +32,7 @@ The single `checks` job keeps all existing gates and the artifact upload; its in
 
 Each deploy job checks out the repo (for the e2e suite), sets up Node, downloads the artifact, deploys, records a GitHub Deployment (D6), then runs the smoke suite against the live URL (D5). Jobs (not steps) give per-environment status in the Actions UI — the recruiter-visible separation — and let a future backend deploy job slot in beside them. `permissions` gains `deployments: write` (D6); `contents: read` is unchanged.
 Alternatives: one job with conditional steps — rejected: environment status is muddled in the UI and a future backend job would force restructuring anyway; rebuilding in each deploy job instead of downloading the artifact — rejected: the deployed output would not be the verified one.
+Implementation note (added during apply, D8): the step sequence shared by the three deploy jobs lives in a composite action, `.github/actions/deploy`; each job is reduced to checkout plus one composite call with environment-specific inputs.
 
 ### D3: Manual dispatch with a target input
 `on: workflow_dispatch` gains a required `choice` input `target` with options `staging` / `production`. Job `if` conditions key off `github.event.inputs.target`. Concurrency is unchanged (`ci-${{ github.ref }}`, cancel only for PRs): manual runs on `master` share the push group and are never cancelled mid-deploy, so two rapid manual production deploys serialize rather than interleave.
@@ -53,6 +54,11 @@ Alternatives: commit statuses only — rejected: statuses don't model environmen
 
 ### D7: README badge and docs
 Standard Actions workflow badge for `CI` plus a short "Environments" section in `README.md` documenting the three environments, their URLs, and how to trigger a production deploy (Actions → CI → Run workflow → target `production`). `AGENTS.md` gains the `test:e2e` command.
+
+### D8: Shared deploy logic as a composite action (added during apply)
+The three deploy jobs initially duplicated ~80% of their steps (setup-node, artifact download, deploy, Deployment record, and — for staging/production — npm ci, browser cache/install, smoke tests). The shared sequence now lives in a composite action at `.github/actions/deploy/action.yml` with inputs `environment`, `site-id`, `netlify-auth-token`, `deploy-args`, `message`, `url` (optional; captured from the deploy JSON output when empty), `transient`, `production-environment`, and `run-smoke-tests`, plus a `url` output. Each calling job keeps only its `if`/`needs`/timeout and a checkout step — checkout must stay in the job because a local action reference (`uses: ./.github/actions/deploy`) requires the repo to be present on the runner before the action itself can load. Secrets reach the composite as explicit inputs (composite actions have no direct secrets context).
+Alternatives: a reusable workflow (`workflow_call`) — rejected: heavier machinery (separate job definitions, secrets inheritance) for what is a step sequence, not a job; YAML anchors — not supported by GitHub's workflow parser.
+Trade-offs accepted: composite inputs are untyped strings, so booleans are `'true'`/`'false'` comparisons and the netlify flags travel as a single `deploy-args` string; the GitHub Deployment script reads its parameters from env vars rather than expression interpolation to stay generic. [Risk] `actions/cache` inside a composite relies on nested-action post steps — if the browser cache misbehaves there, move the cache/install/smoke-test steps back into the two calling jobs (task 4.3 verification will surface this).
 
 ## Risks / Trade-offs
 

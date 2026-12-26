@@ -1,0 +1,125 @@
+name: Deploy
+description: >-
+  Deploy the CI build artifact to a Netlify site, record a GitHub Deployment,
+  and optionally run the Playwright smoke suite against the live URL.
+  The calling job must check out the repository first (local action reference).
+
+inputs:
+  environment:
+    description: GitHub Deployment environment name (preview, staging, production)
+    required: true
+  site-id:
+    description: Netlify site ID to deploy to
+    required: true
+  netlify-auth-token:
+    description: Netlify personal access token
+    required: true
+  deploy-args:
+    description: netlify-cli deploy flags, e.g. --prod or --alias=pr-123
+    required: true
+  message:
+    description: Deploy message recorded by Netlify
+    required: true
+  url:
+    description: Live URL of the deployment; captured from the deploy output when empty
+    required: false
+    default: ''
+  transient:
+    description: Whether the GitHub Deployment environment is transient (previews)
+    required: false
+    default: 'false'
+  production-environment:
+    description: Whether the GitHub Deployment marks a production environment
+    required: false
+    default: 'false'
+  run-smoke-tests:
+    description: Whether to install Playwright and run the smoke suite against the live URL
+    required: false
+    default: 'false'
+
+outputs:
+  url:
+    description: Live URL of the deployment
+    value: ${{ steps.deploy.outputs.url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+
+    - name: Download build artifact
+      uses: actions/download-artifact@v7
+      with:
+        name: build
+        path: build
+
+    - name: Install dependencies
+      if: inputs.run-smoke-tests == 'true'
+      run: npm ci
+      shell: bash
+
+    - name: Deploy to Netlify
+      id: deploy
+      run: |
+        DEPLOY_JSON=$(npx -y netlify-cli@27 deploy --dir=build ${{ inputs.deploy-args }} --message "${{ inputs.message }}" --json)
+        if [ -n "${{ inputs.url }}" ]; then
+          echo "url=${{ inputs.url }}" >> "$GITHUB_OUTPUT"
+        else
+          echo "url=$(echo "$DEPLOY_JSON" | jq -r '.url // .deploy_ssl_url // .deploy_url')" >> "$GITHUB_OUTPUT"
+        fi
+      shell: bash
+      env:
+        NETLIFY_AUTH_TOKEN: ${{ inputs.netlify-auth-token }}
+        NETLIFY_SITE_ID: ${{ inputs.site-id }}
+
+    - name: Record GitHub Deployment
+      uses: actions/github-script@v7
+      env:
+        DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        TRANSIENT: ${{ inputs.transient }}
+        PRODUCTION_ENVIRONMENT: ${{ inputs.production-environment }}
+      with:
+        script: |
+          const { owner, repo } = context.repo
+          const deployment = await github.rest.repos.createDeployment({
+            owner,
+            repo,
+            ref: context.sha,
+            environment: process.env.ENVIRONMENT,
+            transient_environment: process.env.TRANSIENT === 'true',
+            production_environment: process.env.PRODUCTION_ENVIRONMENT === 'true',
+            required_contexts: [],
+            description: `${process.env.ENVIRONMENT} deploy`
+          })
+          await github.rest.repos.createDeploymentStatus({
+            owner,
+            repo,
+            deployment_id: deployment.data.id,
+            state: 'success',
+            environment_url: process.env.DEPLOY_URL,
+            description: `${process.env.ENVIRONMENT} deploy live`
+          })
+
+    - name: Cache Playwright browser
+      if: inputs.run-smoke-tests == 'true'
+      uses: actions/cache@v7
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+
+    - name: Install Playwright browser
+      if: inputs.run-smoke-tests == 'true'
+      run: npx playwright install --with-deps chromium
+      shell: bash
+
+    - name: Run smoke tests
+      if: inputs.run-smoke-tests == 'true'
+      run: npm run test:e2e
+      shell: bash
+      env:
+        PLAYWRIGHT_BASE_URL: ${{ steps.deploy.outputs.url }}
