@@ -1,5 +1,13 @@
 schema: spec-driven
 
+context: |
+  Target state: a full-stack repo with a React frontend (Vite + React 19 + TypeScript)
+  and a Go backend API. The current codebase contains only the frontend; the Go
+  backend is planned but not yet implemented. Proposals and designs should not
+  assume the repo is frontend-only, and should not introduce constraints (build,
+  CI, deploy, tooling) that would foreclose or conflict with the future Go
+  backend and monorepo structure.
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.
