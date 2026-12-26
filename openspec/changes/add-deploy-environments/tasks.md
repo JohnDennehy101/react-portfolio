@@ -4,10 +4,10 @@ Ordered by dependency. Each task states its verification. Reference `design.md` 
 
 ## 1. Playwright smoke suite (D5)
 
-- [ ] 1.1 Add `@playwright/test` as a devDependency and `"test:e2e": "playwright test"` to `package.json` scripts. Verify: `npm run test:e2e -- --version` exits 0 (Playwright CLI responds through the script).
-- [ ] 1.2 Create `playwright.config.ts`: `baseURL` from `PLAYWRIGHT_BASE_URL` env (default `http://localhost:4173`), a `webServer` running `npm run preview` used only when no `PLAYWRIGHT_BASE_URL` override is set, chromium project only, `trace: 'retain-on-failure'`. Verify: `npx playwright test --list` exits 0 and lists the suite (config parses, no tests required to exist yet — create a placeholder spec if needed, replaced in 1.3).
-- [ ] 1.3 Write the smoke suite in `e2e/`: home page renders its primary content; site navigation reaches `/portfolio`, a project detail page, and `/contact`; a project detail page renders project content. Do NOT submit the contact form (it sends a real email); assert page render only. Verify: `npx playwright install chromium`, then `npm run build` and `npm run test:e2e` (default base URL, local preview server) — all tests pass.
-- [ ] 1.4 Add Playwright outputs to `.gitignore` (`test-results/`, `playwright-report/`). Verify: after a local `npm run test:e2e` run, `git status` shows no Playwright artifacts.
+- [x] 1.1 Add `@playwright/test` as a devDependency and `"test:e2e": "playwright test"` to `package.json` scripts. Verify: `npm run test:e2e -- --version` exits 0 (Playwright CLI responds through the script).
+- [x] 1.2 Create `playwright.config.ts`: `baseURL` from `PLAYWRIGHT_BASE_URL` env (default `http://localhost:4173`), a `webServer` running `npm run preview` used only when no `PLAYWRIGHT_BASE_URL` override is set, chromium project only, `trace: 'retain-on-failure'`. Verify: `npx playwright test --list` exits 0 and lists the suite (config parses, no tests required to exist yet — create a placeholder spec if needed, replaced in 1.3).
+- [x] 1.3 Write the smoke suite in `e2e/`: home page renders its primary content; site navigation reaches `/portfolio`, a project detail page, and `/contact`; a project detail page renders project content. Do NOT submit the contact form (it sends a real email); assert page render only. Verify: `npx playwright install chromium`, then `npm run build` and `npm run test:e2e` (default base URL, local preview server) — all tests pass.
+- [x] 1.4 Add Playwright outputs to `.gitignore` (`test-results/`, `playwright-report/`). Verify: after a local `npm run test:e2e` run, `git status` shows no Playwright artifacts.
 
 ## 2. Workflow restructure (D2, D3, D4, D6)
 
