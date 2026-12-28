@@ -7,7 +7,7 @@ Defines the continuous verification behavior for the repository: which checks ru
 ## Requirements
 
 ### Requirement: The pipeline runs on every push and pull request
-The CI pipeline MUST run automatically on every push to `master` and every pull request targeting `master`, using the Node version pinned in `.nvmrc`. A run superseded on the same pull request MUST be cancelled; push-to-`master` runs MUST NOT be cancelled mid-run, so an in-flight production deploy always completes.
+The CI pipeline MUST run automatically on every push to `master` and every pull request targeting `master`, and MUST support manual workflow dispatch (used for production deploys), using the Node version pinned in `.nvmrc`. A run superseded on the same pull request MUST be cancelled; push-to-`master` runs MUST NOT be cancelled mid-run, so an in-flight deploy always completes.
 
 #### Scenario: Pull request triggers a run
 - **WHEN** a pull request targeting `master` is opened or receives a new commit
@@ -20,6 +20,10 @@ The CI pipeline MUST run automatically on every push to `master` and every pull 
 #### Scenario: Push to master runs are not cancelled
 - **WHEN** a second commit is pushed to `master` while a run for the first commit is still in progress
 - **THEN** the first run completes rather than being cancelled
+
+#### Scenario: Manual dispatch triggers a run
+- **WHEN** a user manually dispatches the workflow with a target environment selected
+- **THEN** a pipeline run starts for the chosen ref and deploys only to the selected target environment
 
 ### Requirement: Vulnerable production dependencies fail the pipeline
 The pipeline MUST audit dependencies for known vulnerabilities. The run MUST fail when a production dependency has a high or critical severity vulnerability. The audit output MUST be visible in the run log regardless of outcome.
@@ -60,18 +64,3 @@ On a successful run, the pipeline MUST upload the production build directory as 
 #### Scenario: Artifact available after a green run
 - **WHEN** a pipeline run completes successfully
 - **THEN** the run page offers the build directory as a downloadable artifact
-
-### Requirement: Production deploys only from a green pipeline run on master
-The pipeline MUST deploy to production only after every gate has passed, and only for runs triggered by a push to `master`. Pull request runs MUST NOT deploy. A run that fails any gate MUST NOT deploy, leaving production on the last successful deploy. The deploy MUST publish the build output produced by that same run.
-
-#### Scenario: Green run on push to master deploys
-- **WHEN** a run triggered by a push to `master` completes with every gate passing
-- **THEN** the pipeline deploys that run's build output to production
-
-#### Scenario: Pull request run does not deploy
-- **WHEN** a run triggered by a pull request completes successfully
-- **THEN** no production deploy occurs
-
-#### Scenario: Failing gate on push to master does not deploy
-- **WHEN** a run triggered by a push to `master` fails any gate
-- **THEN** no production deploy occurs and production remains on the last successful deploy

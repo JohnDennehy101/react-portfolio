@@ -25,12 +25,12 @@ Ordered by dependency. Each task states its verification. Reference `design.md` 
 
 ## 4. Verification (deploy-environments, e2e-testing specs)
 
-- [ ] 4.1 Push the branch and open a PR targeting `master`. Verify: the `checks` job passes, `deploy-preview` runs and its log shows a preview URL, and a GitHub Deployment (environment `preview`) appears on the PR's head commit; `deploy-staging` and `deploy-production` are skipped.
-- [ ] 4.2 Verify the e2e gate is genuinely exit-code-sensitive: introduce a deliberate breakage (e.g. assert on non-existent text) and confirm `npm run test:e2e` exits non-zero locally; revert. Verify: the command fails on the broken state and passes after revert.
-- [ ] 4.3 After the PR merges, confirm the push-to-`master` run: `deploy-staging` deploys and the e2e step runs against the staging URL and passes; `deploy-production` is skipped and `johndennehy.ie` is unchanged. Verify: staging URL serves the new build, the run is green, and a GitHub Deployment (environment `staging`) exists on the merge commit.
-- [ ] 4.4 Manually dispatch the workflow with `target: staging`. Verify: the run deploys to staging only; no production deploy occurs.
-- [ ] 4.5 Manually dispatch the workflow with `target: production`. Verify: the run deploys to production, the e2e step runs against `johndennehy.ie` and passes, and a GitHub Deployment (environment `production`) exists on the dispatched commit.
-- [ ] 4.6 Push an additional commit to an open PR while its run is in progress. Verify: the first run is cancelled (concurrency still works) and the new commit's run completes with a fresh preview deploy.
+- [x] 4.1 Push the branch and open a PR targeting `master`. Verify: the `checks` job passes, `deploy-preview` runs and its log shows a preview URL, and a GitHub Deployment (environment `preview`) appears on the PR's head commit; `deploy-staging` and `deploy-production` are skipped.
+- [x] 4.2 Verify the e2e gate is genuinely exit-code-sensitive: introduce a deliberate breakage (e.g. assert on non-existent text) and confirm `npm run test:e2e` exits non-zero locally; revert. Verify: the command fails on the broken state and passes after revert.
+- [x] 4.3 After the PR merges, confirm the push-to-`master` run: `deploy-staging` deploys and the e2e step runs against the staging URL and passes; `deploy-production` is skipped and `johndennehy.ie` is unchanged. Verify: staging URL serves the new build, the run is green, and a GitHub Deployment (environment `staging`) exists on the merge commit.
+- [x] 4.4 Manually dispatch the workflow with `target: staging`. Verify: the run deploys to staging only; no production deploy occurs.
+- [x] 4.5 Manually dispatch the workflow with `target: production`. Verify: the run deploys to production, the e2e step runs against `johndennehy.ie` and passes, and a GitHub Deployment (environment `production`) exists on the dispatched commit.
+- [x] 4.6 Push an additional commit to an open PR while its run is in progress. Verify: the first run is cancelled (concurrency still works) and the new commit's run completes with a fresh preview deploy.
 
 ## Workflow follow-up
 
