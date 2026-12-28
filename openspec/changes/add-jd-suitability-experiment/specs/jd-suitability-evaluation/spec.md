@@ -29,7 +29,7 @@ Each dataset job description MUST carry structured must-have and nice-to-have re
 - **THEN** the rating respects the documented weighting rules, such as a missing must-have capping the rating and the strong band requiring all must-haves met
 
 ### Requirement: The CV corpus includes a structured profile
-The CV/projects corpus MUST include a versioned structured profile of skills (with years or proficiency and evidence references), experience entries, and project entries with technology stacks, built from repository content. Evidence mapping for must-have requirements MUST reference profile entries, and retrieval units for embedding-based approaches MUST be derived from the profile.
+The CV/projects corpus MUST include a versioned structured profile of skills (with years of experience and evidence references), experience entries, and project entries with technology stacks, built from repository content. Evidence mapping for must-have requirements MUST reference profile entries, and retrieval units for embedding-based approaches MUST be derived from the profile.
 
 #### Scenario: Profile is built
 - **WHEN** the corpus is built

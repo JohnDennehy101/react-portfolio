@@ -23,7 +23,7 @@ The portfolio demonstrates strong full-stack and CI/CD engineering but no machin
 - A **model card** (`ml/MODEL_CARD.md`) for the fine-tuned adapter and an explicit **limitations section** in the report (single labeler, single CV, small sample, residual judge bias).
 - A **comparison report** documenting per-approach and per-prompt-variant results, judge-agreement statistics, per-band error analysis, and an explicit recommendation for the runtime feature's approach. Any outcome (including fine-tuning underperforming) is a valid, reportable result.
 - **Out of scope**: the runtime recruiter-facing feature (endpoint + UI) — a separate follow-up change that depends on `add-go-backend-api`; blog post authoring (content follows from the report); production model hosting; hyperparameter optimization beyond a minimal sensible configuration per approach.
-- **Depends on**: nothing. Independent of `add-go-backend-api` and can proceed in parallel. The CV/projects corpus is built from current repo content (`src/data/projectsData.json`, about-section content); when the backend lands with admin-managed content, the corpus source can switch to the API without changing the evaluation methodology.
+- **Depends on**: `add-project-case-studies` for the shared skills dataset (`src/data/skillsData.json`) consumed by the profile builder (task 3.2) — dataset labeling, rubric, and tooling scaffold proceed in parallel; if that change has not landed, task 3.2 falls back to extracting skills from repo content. Independent of `add-go-backend-api`. When the backend lands with admin-managed content, the corpus source can switch to the API without changing the evaluation methodology.
 
 ## Capabilities
 
